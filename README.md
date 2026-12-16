@@ -1,0 +1,116 @@
+# Olist 巴西电商经营与用户分析（SQL 项目）
+
+基于 Olist 公开电商数据集，使用 MySQL 8.0 完成数据导入、经营指标分析、用户分层与可视化，目标是回答可落地的业务问题，而不是只展示 SQL 语法。
+
+> 项目状态：Day 1 数据准备完成，分析进行中。
+
+## 业务问题
+
+1. **销售走势**：2017-01 至 2018-08，月度 GMV、订单量和客单价如何变化？是否存在明显增长、下滑或季节性？
+2. **业务结构**：哪些商品品类和客户所在州贡献了主要 GMV 与订单？头部品类的集中度如何？
+3. **支付行为**：支付方式和分期结构如何分布？不同支付方式的客单价是否存在差异？
+4. **履约体验**：配送时长和延迟情况如何？延迟是否与低评分、差评相关？
+5. **用户价值**：新老客结构、复购率、月度留存和 RFM 分层如何？哪些用户值得优先运营？
+
+## 数据集
+
+- 来源：[Kaggle - Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)
+- 许可：CC BY-NC-SA 4.0（以 Kaggle 原始页面为准）
+- 业务背景：巴西电商平台上的订单、商品、卖家、客户、支付、评价与地理信息
+- 数据跨度：2016-09 至 2018-10
+- 规模：约 99,441 笔订单、96,096 位独立客户、112,650 条订单明细、3,095 位卖家
+- 金额单位：巴西雷亚尔（BRL）
+
+9 张表的字段说明和表关系见 [数据字典](docs/data_dictionary.md)。
+
+| 表 | 字段含义 | 行数 |
+|---|---|---:|
+| `customers` | 客户、城市、州、邮编前缀 | 99,441 |
+| `orders` | 订单状态与各阶段时间 | 99,441 |
+| `order_items` | 订单明细：商品、卖家、价格、运费 | 112,650 |
+| `order_payments` | 支付方式、分期、支付金额 | 103,886 |
+| `order_reviews` | 评分与评论 | 99,224 |
+| `products` | 商品品类、尺寸与重量 | 32,951 |
+| `sellers` | 卖家城市与州 | 3,095 |
+| `geolocation` | 邮编前缀对应的经纬度 | 1,000,163 |
+| `product_category_name_translation` | 葡语品类名到英语品类名 | 71 |
+
+## 统一分析口径
+
+- **默认范围**：除数据校验外，KPI 与月度趋势均限定在分析期内已送达订单；评价按订单的下单时间归期，统计关联的评价记录。
+- **分析期**：按下单时间 `order_purchase_timestamp`，取 2017-01-01 至 2018-08-31（左闭右开：`>= '2017-01-01'` 且 `< '2018-09-01'`）。
+- **成交订单**：`orders.order_status = 'delivered'`。
+- **GMV**：成交订单在分析期内的 `order_items.price` 之和；**不含运费** `freight_value`。
+- **时间归属**：月度指标按 `order_purchase_timestamp` 所在月份归属。
+- **评价指标**：按评价记录计算，不把评论条数当作订单数；具体见 KPI 口径。
+- **原因**：2016 年样本量很少，2018-09 之后的数据不完整；趋势分析避开首尾不完整月份。
+
+> 以上是 Day 1 先确定的统一口径。后续如调整，需要在 README、SQL 和图表中保持一致。
+
+## 核心 KPI
+
+| KPI | 口径 | 计算逻辑 |
+|---|---|---|
+| GMV（商品成交额） | 分析期内已送达订单的 `order_items.price` 之和，不含运费 | `SUM(price)`（限成交订单与时间范围） |
+| 成交订单量 | 分析期内的已送达订单数 | `COUNT(DISTINCT order_id)` |
+| 客单价 AOV | 商品成交额 / 成交订单量 | `GMV / 成交订单量` |
+| 好评率 | 4–5 星评价记录数 / 全部评价记录数 | `SUM(review_score >= 4) / COUNT(*)` |
+
+说明：
+
+- GMV 采用“商品成交额”口径，便于单独观察运费与商品价值；用支付表口径分析时要注意多次支付会让金额重复。
+- 客单价是订单级指标，不是“每个客户的平均消费”。
+- 好评率是评价记录级指标；订单级好评率需先明确一个订单有多条评价时的聚合规则，留到评价专题处理。
+
+## 数据质量与处理
+
+- `order_reviews` 原始 CSV 存在非标准转义，直接 `LOAD DATA` 会造成列错位；已用 Python 标准 CSV 解析器清洗为 TSV 后再导入。
+- `sellers` 有一条 `seller_city` 包含反斜杠；该表导入时关闭 MySQL 转义以保留原值。
+- 订单的部分时间为空，导入时转为 `NULL`；空字符串与 `NULL` 不混用。
+- `order_items`、`order_payments`、`order_reviews` 都可能让一个订单对应多行。JOIN 后直接 `SUM` 会产生 fan-out 重复计算，后续分析需要先在订单粒度聚合或使用 `COUNT DISTINCT`。
+- `geolocation` 同一个邮编前缀有多行；与客户/卖家表关联前必须先按邮编聚合，避免行数膨胀。
+
+## 项目结构
+
+```text
+.
+├── README.md
+├── docs/
+│   └── data_dictionary.md
+├── scripts/
+│   ├── day01_import_olist.sql
+│   ├── day01_basic_queries.sql        # Day 1 基础 SQL 练习
+│   ├── prepare_olist_reviews_tsv.py   # 评论 CSV 清洗
+│   └── ...
+├── notes/
+│   └── day01_sql_basics.md
+└── data/                              # 原始数据，大文件不入 Git
+```
+
+## 当前进度
+
+- [x] MySQL 8.0 环境可用，完成 Olist 9 张表导入与行数核对
+- [x] Day 1 基础 SQL 8 题最终校对
+- [x] Day 1 数据字典与 KPI 口径确认
+- [x] README 框架
+- [ ] GitHub 首次提交
+- [ ] Day 2：JOIN 与月度 GMV、品类、地区、支付分析
+- [ ] Day 3：新老客、复购、留存、RFM
+- [ ] Day 4：履约/评价专题、结论与优化记录
+
+## 后续结论与局限
+
+关键发现会在分析完成后补充，并确保每个数字都能追溯到 SQL 结果。当前已知局限：
+
+- 数据集不包含流量、曝光、退款原因和营销成本，无法计算转化率、ROI 等指标。
+- `product_category_name_translation` 的映射不完整时，需要用 `LEFT JOIN` 并检查未翻译品类。
+- 这是历史公开数据集，结论只代表该数据集，不代表当前业务。
+
+## 复现
+
+1. 从 Kaggle 原始页面下载数据，放入 `data/olist_brazilian_ecommerce/raw/`。
+2. 运行 `scripts/prepare_olist_reviews_tsv.py` 生成清洗后的评论 TSV。
+3. 把需要导入的文件放到 MySQL 的 `secure_file_priv` 目录，按本地路径调整 `scripts/day01_import_olist.sql` 后执行。
+4. 在 MySQL 中执行 `USE olist;`，再运行后续分析 SQL。
+
+数据文件较大，不会提交到 Git；请按数据源说明自行下载。

@@ -1,0 +1,15 @@
+# Local data files (large; download separately)
+data/**/*.csv
+data/**/*.tsv
+data/**/*.zip
+
+# Python
+__pycache__/
+*.pyc
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.env
+*.mwb
+*.mwb.bak

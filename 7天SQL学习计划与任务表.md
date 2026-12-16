@@ -39,7 +39,7 @@ Day 1 的环境搭建会占用部分学习时间；若 MySQL 出问题，先用 
 | 1 | MySQL 自检：登录并执行 `SELECT VERSION();`；安装/打开 Workbench 或 DBeaver；不可用则确认 SQLite 兜底 | 30 分钟 | 能连接并查到版本，或已确定替代方案 | ☑ |
 | 1 | 建库导入 Olist 9 张表；核对行数；写数据字典/ER 图 | 50 分钟 | 表行数与 CSV 一致 | ☑ |
 | 1 | 基础 SQL 8 题：WHERE/ORDER BY/LIMIT/DISTINCT/GROUP BY/HAVING/NULL | 60 分钟 | 8 条跑通；能口述 WHERE 与 HAVING 的区别 | ☑ |
-| 1 | 项目 KPI 口径 + README 框架 + GitHub 首次提交 | 40 分钟 | 明确 5 个业务问题、4 个 KPI 口径；完成 commit | ☐ |
+| 1 | 项目 KPI 口径 + README 框架 + GitHub 首次提交 | 40 分钟 | 明确 5 个业务问题、4 个 KPI 口径；完成 commit | ☑ |
 | 2 | JOIN 学习 + 8 道手写题（INNER/LEFT/多表/自连接） | 80 分钟 | 正确率 ≥ 80%；能解释 fan-out | ☐ |
 | 2 | 项目：月度 GMV/订单趋势、品类、地区、支付方式 | 60 分钟 | 4 条查询可运行，记录关键数字 | ☐ |
 | 2 | 写 3 条业务结论，更新 README，提交 | 25 分钟 | 每条结论有数字支撑 | ☐ |

@@ -2,7 +2,7 @@
 
 基于 Olist 公开电商数据集，使用 MySQL 8.0 完成数据导入、经营指标分析、用户分层与可视化，目标是回答可落地的业务问题，而不是只展示 SQL 语法。
 
-> 项目状态：Day 1 已完成（数据导入、基础 SQL、项目框架、首次提交），准备进入 Day 2。
+> 项目状态：Day 2 已完成，准备进入 Day 3。
 
 ## 业务问题
 
@@ -62,6 +62,19 @@
 - 客单价是订单级指标，不是“每个客户的平均消费”。
 - 好评率是评价记录级指标；订单级好评率需先明确一个订单有多条评价时的聚合规则，留到评价专题处理。
 
+## 关键发现（Day 2 初步）
+
+以下数字均为分析期（2017-01-01 至 2018-08-31）内、状态为 `delivered` 的订单；GMV 取 `order_items.price` 之和，不含运费。支付金额使用 `order_payments.payment_value`，与商品 GMV 不是同一口径。
+
+1. **规模增长，2017-11 是峰值月**  
+   全期共 96,211 单、商品成交额 R$13.18M。2018 年 1–8 月成交 52,783 单、GMV R$7.22M，已超过 2017 全年的 43,428 单、R$5.96M；20 个月中的最高月是 2017-11，成交 7,289 单、GMV R$987,765.37。
+2. **品类头部集中，销量与 GMV 排名不完全一致**  
+   GMV Top 10 品类合计 R$8.23M，占全期商品成交额约 62.5%。`health_beauty` 以 R$1.23M 排名第一；`watches_gifts` 以更少的订单（5,491 单）取得第二（R$1.16M）；`bed_bath_table` 的订单数在 GMV Top 10 品类中最高（9,267 单），GMV 排名第三。
+3. **区域高度集中**  
+   SP 州 GMV 为 R$5.06M，占全期约 38.4%；SP、RJ、MG 三州合计约 63.4%，GMV Top 10 州合计约 87.9%。区域差异是后续运营分析的重点。
+4. **支付高度集中于信用卡**  
+   信用卡支付金额约 R$12.06M，占四种支付方式合计 R$15.38M 的约 78.5%；boleto 约 R$2.76M、占约 18.0%。部分订单存在一单多笔支付：例如 voucher 的 3,670 个订单对应 5,473 条支付记录。
+
 ## 数据质量与处理
 
 - `order_reviews` 原始 CSV 存在非标准转义，直接 `LOAD DATA` 会造成列错位；已用 Python 标准 CSV 解析器清洗为 TSV 后再导入。
@@ -80,10 +93,18 @@
 ├── scripts/
 │   ├── day01_import_olist.sql
 │   ├── day01_basic_queries.sql        # Day 1 基础 SQL 练习
+│   ├── day02_joins_practice.sql       # Day 2 JOIN 手写题
 │   ├── prepare_olist_reviews_tsv.py   # 评论 CSV 清洗
 │   └── ...
 ├── notes/
-│   └── day01_sql_basics.md
+│   ├── day01_sql_basics.md
+│   ├── day02_joins.md
+│   └── error_log.md
+├── sql/
+│   ├── day02_monthly_trend.sql
+│   ├── day02_category_top10.sql
+│   ├── day02_state_top10.sql
+│   └── day02_payment_types.sql
 └── data/                              # 原始数据，大文件不入 Git
 ```
 
@@ -94,13 +115,14 @@
 - [x] Day 1 数据字典与 KPI 口径确认
 - [x] README 框架
 - [x] GitHub 首次提交
-- [ ] Day 2：JOIN 与月度 GMV、品类、地区、支付分析
+- [x] Day 2：月度 GMV/订单、品类、地区、支付四条项目 SQL
+- [x] Day 2：初步业务结论（4 条）
+- [x] Day 2：JOIN 手写题
+- [x] Day 2：错题记录与 README/代码提交
 - [ ] Day 3：新老客、复购、留存、RFM
 - [ ] Day 4：履约/评价专题、结论与优化记录
 
-## 后续结论与局限
-
-关键发现会在分析完成后补充，并确保每个数字都能追溯到 SQL 结果。当前已知局限：
+## 局限与后续
 
 - 数据集不包含流量、曝光、退款原因和营销成本，无法计算转化率、ROI 等指标。
 - `product_category_name_translation` 的映射不完整时，需要用 `LEFT JOIN` 并检查未翻译品类。

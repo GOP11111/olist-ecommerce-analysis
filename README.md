@@ -2,7 +2,7 @@
 
 基于 Olist 公开电商数据集，使用 MySQL 8.0 完成数据导入、经营指标分析、用户分层与可视化，目标是回答可落地的业务问题，而不是只展示 SQL 语法。
 
-> 项目状态：Day 2 已完成，准备进入 Day 3。
+> 项目状态：Day 3 分析、发现与图表完成，待最终提交。
 
 ## 业务问题
 
@@ -75,6 +75,25 @@
 4. **支付高度集中于信用卡**  
    信用卡支付金额约 R$12.06M，占四种支付方式合计 R$15.38M 的约 78.5%；boleto 约 R$2.76M、占约 18.0%。部分订单存在一单多笔支付：例如 voucher 的 3,670 个订单对应 5,473 条支付记录。
 
+## 关键发现（Day 3 初步）
+
+口径：客户按 `customer_unique_id` 识别；复购和 RFM 使用分析期（2017-01-01 至 2018-08-31）的 delivered 订单；M1 留存使用 2017-01 至 2018-07 的首单 cohort；RFM 快照日为 2018-09-01，分层规则为简化版自定义规则。
+
+1. **复购率低，复购客户贡献订单有限**  
+   分析期共有 93,104 个成交客户、96,211 单；其中 2,789 个客户下单 ≥2 次，客户复购率 3.00%，整体人均订单 1.03 单；复购客户贡献约 6.13% 的成交订单。
+2. **次月留存低于 1%**  
+   19 个首单 cohort 的 M1 留存率在 0.18%–0.72% 之间，按 cohort 人数加权约 0.48%（420 / 86,950）；留存和复购是后续增长的重点。
+3. **RFM 高价值客户占比低，且存在高价值客户流失风险**  
+   `high_value` 1,668 人（1.79%），平均 GMV R$294.45；`at_risk_high_value` 7,184 人（7.72%），平均 GMV R$281.96，平均距最近订单 318.6 天；两类合计约占客户 9.5%，是重点维护和唤醒对象。`new_or_potential` 31,457 人（33.79%），平均最近订单 81.7 天但平均仅 1.00 单，是二单转化池。
+4. **增长主要由新客驱动，老客订单占比仍很低**  
+   新客订单从 2017-01 的 749 单增长到 2018-01 的 6,934 单；2018-01 老客订单仅 135 单，占当月 7,069 单约 1.9%。老客客户数从 2017-01 的 1 人增至 2018-01 的 132 人，复购积累仍然缓慢。
+
+### Day 3 图表
+
+![RFM 客户分层](outputs/day03_rfm_segments.png)
+
+![M1 次月留存](outputs/day03_m1_retention.png)
+
 ## 数据质量与处理
 
 - `order_reviews` 原始 CSV 存在非标准转义，直接 `LOAD DATA` 会造成列错位；已用 Python 标准 CSV 解析器清洗为 TSV 后再导入。
@@ -94,17 +113,29 @@
 │   ├── day01_import_olist.sql
 │   ├── day01_basic_queries.sql        # Day 1 基础 SQL 练习
 │   ├── day02_joins_practice.sql       # Day 2 JOIN 手写题
+│   ├── day03_window_practice.sql      # Day 3 窗口函数练习
+│   ├── plot_day03.py                  # Day 3 图表脚本
 │   ├── prepare_olist_reviews_tsv.py   # 评论 CSV 清洗
 │   └── ...
 ├── notes/
 │   ├── day01_sql_basics.md
 │   ├── day02_joins.md
+│   ├── day03_window_functions.md
 │   └── error_log.md
 ├── sql/
 │   ├── day02_monthly_trend.sql
 │   ├── day02_category_top10.sql
 │   ├── day02_state_top10.sql
-│   └── day02_payment_types.sql
+│   ├── day02_payment_types.sql
+│   ├── day03_new_old_customers.sql
+│   ├── day03_repeat_rate.sql
+│   ├── day03_m1_retention.sql
+│   └── day03_rfm_segments.sql
+├── outputs/
+│   ├── day03_rfm_segments.csv
+│   ├── day03_m1_retention.csv
+│   ├── day03_rfm_segments.png
+│   └── day03_m1_retention.png
 └── data/                              # 原始数据，大文件不入 Git
 ```
 
@@ -119,7 +150,10 @@
 - [x] Day 2：初步业务结论（4 条）
 - [x] Day 2：JOIN 手写题
 - [x] Day 2：错题记录与 README/代码提交
-- [ ] Day 3：新老客、复购、留存、RFM
+- [x] Day 3：CTE/窗口函数学习与 8 道练习
+- [x] Day 3：新老客、复购、M1 留存、RFM 项目查询
+- [x] Day 3：2 张图
+- [ ] Day 3：README 与代码提交
 - [ ] Day 4：履约/评价专题、结论与优化记录
 
 ## 局限与后续

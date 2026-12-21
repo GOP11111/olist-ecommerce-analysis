@@ -1,0 +1,6 @@
+segment,customer_count,customer_share_pct,avg_recency_days,avg_frequency,avg_monetary
+general,47010,50.49,313.6,1.03,116.30
+new_or_potential,31457,33.79,81.7,1.00,140.90
+at_risk_high_value,7184,7.72,318.6,1.11,281.96
+churn_risk,5785,6.21,425.5,1.00,132.22
+high_value,1668,1.79,128.4,1.66,294.45

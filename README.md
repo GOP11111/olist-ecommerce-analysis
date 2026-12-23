@@ -2,7 +2,7 @@
 
 基于 Olist 公开电商数据集，使用 MySQL 8.0 完成数据导入、经营指标分析、用户分层与可视化，目标是回答可落地的业务问题，而不是只展示 SQL 语法。
 
-> 项目状态：主项目 v1 已完成。
+> 项目状态：主项目 v1 已完成；正在准备面试与简历。
 
 ## 业务问题
 
@@ -125,12 +125,14 @@
 .
 ├── README.md
 ├── docs/
-│   └── data_dictionary.md
+│   ├── data_dictionary.md
+│   └── resume_bullets.md
 ├── scripts/
 │   ├── day01_import_olist.sql
 │   ├── day01_basic_queries.sql        # Day 1 基础 SQL 练习
 │   ├── day02_joins_practice.sql       # Day 2 JOIN 手写题
 │   ├── day03_window_practice.sql      # Day 3 窗口函数练习
+│   ├── day05_high_freq_sql.sql        # Day 5 高频 SQL 练习
 │   ├── plot_day03.py                  # Day 3 图表脚本
 │   ├── prepare_olist_reviews_tsv.py   # 评论 CSV 清洗
 │   └── ...
@@ -139,6 +141,7 @@
 │   ├── day02_joins.md
 │   ├── day03_window_functions.md
 │   ├── day04_delivery_reviews.md
+│   ├── day05_dialects.md
 │   └── error_log.md
 ├── sql/
 │   ├── day02_monthly_trend.sql
@@ -179,6 +182,8 @@
 - [x] Day 4：5 条核心结论与局限
 - [x] Day 4：README 与最终提交
 - [ ] Day 4：索引/EXPLAIN 与项目答辩题（可选）
+- [x] Day 5：方言速查与高频 SQL 5 题
+- [x] Day 5：简历项目 bullet 初稿
 
 ## 局限与后续
 

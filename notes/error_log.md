@@ -13,3 +13,5 @@
 | 7 | Day 2 | Q5 日期范围 | 写 `< '2018-08-01'` 以为包含 8 月；起始时间也误用了 2017 年 | 时间范围用左闭右开；“到 8 月底”写 `< '2018-09-01'`；题目指定的时间范围优先于表头默认值 |
 | 8 | Day 2 | Q7 自连接 | `<>` 会产生 `(A,B)` 和 `(B,A)` 两个方向；`GROUP BY` 不能消除反向重复；`GROUP BY` 中的 `order_id` 最好限定别名 | 用 `a.product_id < b.product_id` 保证只出现一次；`GROUP BY a.order_id, product_1, product_2`；需要稳定顺序就加 `ORDER BY` |
 | 9 | Day 2 | Q8 LEFT JOIN | 在 `WHERE` 里写 `r.review_id IS NOT NULL`，把未匹配的左表行过滤掉了；统计“有评价的订单”却用了 `r.review_id` | `LEFT JOIN` 后在 `WHERE` 过滤右表会变成近乎 INNER JOIN；统计订单数要看目标粒度，`reviewed_orders` 用 `COUNT(DISTINCT r.order_id)` |
+| 10 | Day 5 | 高频 Q2 | 排名题漏了题头统一分析期，CTE 里只写了 `delivered` | 先读题头默认范围；需要统一时间时在聚合 CTE 内就加时间过滤 |
+| 11 | Day 6 | 错题重做 | 找“没有评价的订单”又写了 `r.review_id IS NOT NULL` | `LEFT JOIN` 后右表 `IS NULL` 才表示没匹配；`IS NOT NULL` 只保留有匹配，效果接近 INNER JOIN；也可用 `NOT EXISTS` |

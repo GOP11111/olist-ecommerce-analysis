@@ -2,7 +2,7 @@
 
 基于 Olist 公开电商数据集，使用 MySQL 8.0 完成数据导入、经营指标分析、用户分层与可视化，目标是回答可落地的业务问题，而不是只展示 SQL 语法。
 
-> 项目状态：主项目 v1 已完成；Day 6 模拟面试完成，准备 Day 7。
+> 项目状态：7 天 SQL 冲刺计划完成；下一步是可视化/BI 与投递准备。
 
 ## 业务问题
 
@@ -143,6 +143,7 @@
 │   ├── day04_delivery_reviews.md
 │   ├── day05_dialects.md
 │   ├── day06_project_defense.md
+│   ├── day07_action_plan.md
 │   └── error_log.md
 ├── sql/
 │   ├── day02_monthly_trend.sql
@@ -188,6 +189,9 @@
 - [x] Day 6：项目追问与复购率 SQL 模拟
 - [x] Day 6：项目答辩稿
 - [x] Day 6：LEFT JOIN 反连接再确认
+- [x] Day 7：简历项目 bullet 定稿与 GitHub 清理
+- [x] Day 7：高频 SQL 口述自测
+- [x] Day 7：复盘与投递/补弱清单
 
 ## 局限与后续
 

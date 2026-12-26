@@ -13,3 +13,6 @@ Thumbs.db
 .env
 *.mwb
 *.mwb.bak
+
+# Personal resume (keep local; do not publish personal contact info)
+docs/resume_template.md
